@@ -1,0 +1,21 @@
+{
+  "slug": "dxqso-sync",
+  "name": "DxQSO Sync",
+  "version": "1.1.0",
+  "description": "Two-way sync with DxQSO: QSOs logged here go to DxQSO, and QSOs added, changed or deleted on DxQSO (from LoTW, QRZ, other loggers and apps) come back here.",
+  "author": "DX Development Corporation",
+  "entry": "Plugin.php",
+  "class": "DxqsoSyncPlugin",
+  "hooks": {
+    "qso.action.after_save": "onAfterSave",
+    "qso.action.after_edit": "onAfterEdit",
+    "qso.action.before_delete": "onBeforeDelete",
+    "cron.action.run": "onCron"
+  },
+  "award_menu": {
+    "title": "DxQSO Sync",
+    "method": "renderPage",
+    "icon": "fas fa-sync",
+    "order": 900
+  }
+}
