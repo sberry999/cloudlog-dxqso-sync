@@ -730,7 +730,7 @@ class Dxqso_sync_model extends CI_Model {
 			return;
 		}
 		$table = $this->config->item('table_name');
-		$local = $this->db->query('select q.COL_PRIMARY_KEY, x.status from dxqso_qso x join ' . $table .
+		$local = $this->db->query('select q.COL_PRIMARY_KEY, q.COL_LOTW_QSL_RCVD, x.status from dxqso_qso x join ' . $table .
 			' q on q.COL_PRIMARY_KEY = x.qso_key where x.qso_id = ? and q.station_id = ? limit 1',
 			array($qso_id, $station->station_id))->row();
 
@@ -750,7 +750,13 @@ class Dxqso_sync_model extends CI_Model {
 				$result['skipped']++;    // edited here and not yet sent: this side's edit wins
 				return;
 			}
-			$this->db->where('COL_PRIMARY_KEY', $local->COL_PRIMARY_KEY)->update($table, $this->record_columns($record));
+			$columns = $this->record_columns($record);
+			// DxQSO answers N for every new QSO, before it has ever asked LoTW. That must not undo
+			// a confirmation this log already has.
+			if ($local->COL_LOTW_QSL_RCVD === 'Y' && ($columns['COL_LOTW_QSL_RCVD'] ?? '') !== 'Y') {
+				unset($columns['COL_LOTW_QSL_RCVD'], $columns['COL_LOTW_QSLRDATE']);
+			}
+			$this->db->where('COL_PRIMARY_KEY', $local->COL_PRIMARY_KEY)->update($table, $columns);
 			$this->set_qso_state($local->COL_PRIMARY_KEY, $station->station_id, 'Y');
 			$result['updated']++;
 			return;
